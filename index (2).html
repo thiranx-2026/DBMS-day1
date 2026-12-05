@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 1 – Introduction to DBMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace'],
+          },
+          colors: {
+            alabaster: '#FAF9F6',
+            surface: '#FFFFFF',
+            warmborder: '#E7E5E4',
+            deepslate: '#1E293B',
+            mutedslate: '#64748B',
+            emeraldbrand: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#0F766E',
+              800: '#115E59',
+              900: '#134E4A',
+            },
+            coral: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              200: '#FED7AA',
+              500: '#F97316',
+              600: '#EA580C',
+              700: '#C2410C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF9F6;
+      color: #1E293B;
+      background-image: radial-gradient(#D6D3D1 0.85px, transparent 0.85px);
+      background-size: 22px 22px;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    code, pre, .font-mono {
+      font-family: 'Fira Code', monospace;
+    }
+    .slide-panel {
+      display: none;
+      animation: slideEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .slide-panel.active {
+      display: block;
+    }
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.994);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .card-elevated {
+      background: #FFFFFF;
+      border: 1px solid #E7E5E4;
+      box-shadow: 0 14px 36px -10px rgba(30, 41, 59, 0.06), 0 4px 12px -4px rgba(15, 118, 110, 0.05);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF9F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0F766E;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emeraldbrand-100 selection:text-emeraldbrand-900">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-warmborder shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Left: Brand & Presentation Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emeraldbrand-700 to-emeraldbrand-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i class="fa-solid fa-database text-sm"></i>
+        </div>
+        <div class="min-w-0 flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200">
+            Day 1 • Beginner Level
+          </span>
+          <h1 class="font-display font-extrabold text-deepslate text-sm sm:text-base truncate hidden sm:block">
+            Day 1 – Introduction to DBMS
+          </h1>
+        </div>
+      </div>
+
+      <!-- Right: Slide Dropdown, Counter, All Slides Grid, Fullscreen -->
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="slideDropdown" aria-label="Jump to slide" class="text-xs font-semibold bg-alabaster text-deepslate border border-warmborder rounded-xl px-2.5 py-2 max-w-[155px] sm:max-w-[230px] focus:outline-none focus:ring-2 focus:ring-emeraldbrand-600 cursor-pointer">
+          <!-- Populated via JS -->
+        </select>
+
+        <span id="slideCounterBadge" class="inline-flex items-center text-xs font-bold text-emeraldbrand-700 bg-emeraldbrand-50 px-3 py-1.5 rounded-xl border border-emeraldbrand-200 whitespace-nowrap">
+          Slide 1 of 11
+        </span>
+
+        <button onclick="toggleOverviewModal(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-deepslate bg-alabaster hover:bg-emeraldbrand-50 hover:text-emeraldbrand-700 border border-warmborder transition-colors cursor-pointer">
+          <i class="fa-solid fa-grip"></i>
+          <span class="hidden md:inline">All Slides</span>
+        </button>
+
+        <button id="fullscreenBtn" title="Toggle Fullscreen" class="p-2.5 rounded-xl text-deepslate hover:text-emeraldbrand-700 hover:bg-emeraldbrand-50 bg-alabaster border border-warmborder transition-colors cursor-pointer">
+          <i class="fa-solid fa-expand text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Clickable Progress Bar -->
+    <div id="progressTrack" onclick="handleProgressClick(event)" title="Click anywhere on bar to jump to a slide" class="w-full h-1.5 bg-emeraldbrand-50 cursor-pointer relative">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-emeraldbrand-700 via-emeraldbrand-500 to-coral-600 transition-all duration-300" style="width: 9.09%;"></div>
+    </div>
+  </header>
+
+  <!-- ALL SLIDES OVERVIEW MODAL -->
+  <div id="overviewModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-warmborder max-w-4xl w-full p-6 sm:p-8 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-warmborder mb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emeraldbrand-700">Day 1 Curriculum Deck</span>
+          <h3 class="text-2xl font-extrabold text-deepslate">All 11 Presentation Slides</h3>
+        </div>
+        <button onclick="toggleOverviewModal(false)" class="w-9 h-9 rounded-xl bg-alabaster hover:bg-coral-50 hover:text-coral-600 border border-warmborder flex items-center justify-center transition-colors cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="overviewGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 overflow-y-auto pr-1">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST MESSAGE -->
+  <div id="toastBox" class="fixed bottom-20 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-deepslate text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border border-emeraldbrand-500/40">
+      <i class="fa-solid fa-circle-check text-emeraldbrand-500"></i>
+      <span id="toastMessage">Done!</span>
+    </div>
+  </div>
+
+  <!-- MAIN PRESENTATION STAGE -->
+  <main id="presentationStage" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col justify-center">
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 1: INTRODUCTION TO DATA AND INFORMATION             -->
+    <!-- ========================================================= -->
+    <section class="slide-panel active" data-title="1. Intro to Data & Information" data-tag="Fundamentals">
+      <div class="card-elevated rounded-3xl p-6 sm:p-10">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 inline-block mb-2">
+            Slide 01 • Core Foundations
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-deepslate">Introduction to Data and Information</h2>
+          <p class="text-mutedslate text-sm sm:text-base mt-1">Understanding how raw numbers transform into meaningful insights for smart decisions.</p>
+        </div>
+
+        <!-- Interactive Visual Transformation Pipeline -->
+        <div class="bg-alabaster rounded-2xl border border-warmborder p-5 sm:p-6 mb-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-emeraldbrand-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles text-coral-600"></i> Interactive Data-to-Information Pipeline
+            </span>
+            <button id="pipelineToggleBtn" onclick="togglePipelineView()" class="text-xs font-bold px-3.5 py-1.5 rounded-xl bg-coral-600 hover:bg-coral-700 text-white shadow-xs transition-colors cursor-pointer">
+              <i class="fa-solid fa-calculator mr-1"></i> Simulate AVG Processing
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-center">
+            <!-- Stage 1: Raw Data -->
+            <div class="lg:col-span-3 bg-white rounded-2xl border border-warmborder p-4 shadow-2xs">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase text-mutedslate">1. Raw Data</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-coral-50 text-coral-700 border border-coral-200">Unprocessed</span>
+              </div>
+              <div class="flex flex-wrap gap-2 my-2">
+                <span class="font-mono font-bold text-sm px-3 py-1.5 rounded-xl bg-deepslate text-white">85</span>
+                <span class="font-mono font-bold text-sm px-3 py-1.5 rounded-xl bg-deepslate text-white">90</span>
+                <span class="font-mono font-bold text-sm px-3 py-1.5 rounded-xl bg-deepslate text-white">75</span>
+                <span class="font-mono font-bold text-sm px-3 py-1.5 rounded-xl bg-deepslate text-white">80</span>
+              </div>
+              <p class="text-xs text-mutedslate">Isolated exam scores without context.</p>
+            </div>
+
+            <!-- Arrow 1 -->
+            <div class="lg:col-span-1 flex justify-center">
+              <i class="fa-solid fa-arrow-right-long text-coral-600 text-xl hidden lg:block"></i>
+              <i class="fa-solid fa-arrow-down-long text-coral-600 text-lg lg:hidden"></i>
+            </div>
+
+            <!-- Stage 2: Processing -->
+            <div id="pipelineProcessBox" class="lg:col-span-3 bg-gradient-to-br from-emeraldbrand-700 to-emeraldbrand-600 text-white rounded-2xl p-4 shadow-md transition-all">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold uppercase text-emeraldbrand-100">2. Processing</span>
+                <i class="fa-solid fa-gears text-amber-300"></i>
+              </div>
+              <h3 class="font-display text-lg text-white mb-1">AVG Calculation</h3>
+              <div class="font-mono text-xs bg-white/15 px-3 py-2 rounded-xl border border-white/20">
+                (85 + 90 + 75 + 80) ÷ 4
+              </div>
+            </div>
+
+            <!-- Arrow 2 -->
+            <div class="lg:col-span-1 flex justify-center">
+              <i class="fa-solid fa-arrow-right-long text-emeraldbrand-700 text-xl hidden lg:block"></i>
+              <i class="fa-solid fa-arrow-down-long text-emeraldbrand-700 text-lg lg:hidden"></i>
+            </div>
+
+            <!-- Stage 3: Meaningful Information -->
+            <div id="pipelineOutputBox" class="lg:col-span-3 bg-white rounded-2xl border-2 border-emeraldbrand-600 p-4 shadow-xs transition-all">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase text-emeraldbrand-700">3. Information</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200">Decision Ready</span>
+              </div>
+              <div class="bg-emeraldbrand-50 text-deepslate font-bold text-sm px-3.5 py-2.5 rounded-xl border border-emeraldbrand-200">
+                Average student mark is <span class="text-emeraldbrand-700 font-mono">82.5</span>
+              </div>
+              <p class="text-xs text-mutedslate mt-2">Guides academic mentoring &amp; grading decisions.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Key Points Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white rounded-2xl border border-warmborder p-4 hover:border-emeraldbrand-500 transition-all">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-coral-50 text-coral-600 font-display text-sm mb-2.5">1</span>
+            <h3 class="text-base text-deepslate mb-1">Data</h3>
+            <p class="text-xs sm:text-sm text-mutedslate leading-relaxed">Raw facts and figures without processing.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-warmborder p-4 hover:border-emeraldbrand-500 transition-all">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emeraldbrand-50 text-emeraldbrand-700 font-display text-sm mb-2.5">2</span>
+            <h3 class="text-base text-deepslate mb-1">Information</h3>
+            <p class="text-xs sm:text-sm text-mutedslate leading-relaxed">Processed data that provides meaningful results.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-warmborder p-4 hover:border-emeraldbrand-500 transition-all">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-coral-50 text-coral-600 font-display text-sm mb-2.5">3</span>
+            <h3 class="text-base text-deepslate mb-1">Example of Data</h3>
+            <p class="text-xs sm:text-sm text-mutedslate leading-relaxed font-mono font-semibold text-deepslate">85, 90, 75, 80</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-warmborder p-4 hover:border-emeraldbrand-500 transition-all">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emeraldbrand-50 text-emeraldbrand-700 font-display text-sm mb-2.5">4</span>
+            <h3 class="text-base text-deepslate mb-1">Example of Info</h3>
+            <p class="text-xs sm:text-sm text-mutedslate leading-relaxed">Average student mark is <strong class="text-emeraldbrand-700">82.5</strong>.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-warmborder p-4 hover:border-emeraldbrand-500 transition-all sm:col-span-2 lg:col-span-1">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emeraldbrand-50 text-emeraldbrand-700 font-display text-sm mb-2.5">5</span>
+            <h3 class="text-base text-deepslate mb-1">Importance</h3>
+            <p class="text-xs sm:text-sm text-mutedslate leading-relaxed">Data helps organizations make decisions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 2: WHAT IS A DATABASE?                              -->
+    <!-- ========================================================= -->
+    <section class="slide-panel" data-title="2. What is a Database?" data-tag="Core Concept">
+      <div class="card-elevated rounded-3xl p-6 sm:p-10">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 inline-block mb-2">
+            Slide 02 • Structured Storage
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-deepslate">What is a Database?</h2>
+        </div>
+
+        <!-- Visual Comparison: Scattered Files vs. Central Structured Database -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-7">
+          <!-- Scattered Files -->
+          <div class="lg:col-span-5 bg-coral-50/60 rounded-2xl border border-coral-200 p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-coral-700">Unorganized Scattered Files</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-coral-100 text-coral-700">High Duplication</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 my-3">
+              <div class="bg-white rounded-xl border border-coral-200 p-3 text-xs font-mono text-deepslate">
+                <i class="fa-regular fa-file-lines text-coral-500 mr-1"></i> marks_final_v2.txt
+              </div>
+              <div class="bg-white rounded-xl border border-coral-200 p-3 text-xs font-mono text-deepslate">
+                <i class="fa-regular fa-file-excel text-coral-500 mr-1"></i> student_copy.csv
+              </div>
+              <div class="bg-white rounded-xl border border-coral-200 p-3 text-xs font-mono text-deepslate">
+                <i class="fa-regular fa-folder text-coral-500 mr-1"></i> fee_list_old.doc
+              </div>
+              <div class="bg-white rounded-xl border border-coral-200 p-3 text-xs font-mono text-deepslate">
+                <i class="fa-regular fa-file text-coral-500 mr-1"></i> backup_2025.dat
+              </div>
+            </div>
+            <p class="text-xs text-coral-800 mt-2">Duplicate entries, inconsistent edits, and slow manual lookup.</p>
+          </div>
+
+          <!-- Central Structured Database -->
+          <div class="lg:col-span-7 bg-emeraldbrand-50/60 rounded-2xl border border-emeraldbrand-200 p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-emeraldbrand-700">Structured Central Database</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emeraldbrand-600 text-white">Zero Redundancy</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-3">
+              <div class="bg-white rounded-xl border border-emeraldbrand-200 p-3.5 text-center shadow-2xs">
+                <div class="w-9 h-9 rounded-xl bg-emeraldbrand-50 text-emeraldbrand-700 flex items-center justify-center mx-auto mb-2">
+                  <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="font-display text-sm text-deepslate">Student Records</div>
+                <div class="text-[11px] text-mutedslate mt-0.5">IDs, marks &amp; attendance</div>
+              </div>
+              <div class="bg-white rounded-xl border border-emeraldbrand-200 p-3.5 text-center shadow-2xs">
+                <div class="w-9 h-9 rounded-xl bg-coral-50 text-coral-600 flex items-center justify-center mx-auto mb-2">
+                  <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <div class="font-display text-sm text-deepslate">Banking Records</div>
+                <div class="text-[11px] text-mutedslate mt-0.5">Accounts &amp; transactions</div>
+              </div>
+              <div class="bg-white rounded-xl border border-emeraldbrand-200 p-3.5 text-center shadow-2xs">
+                <div class="w-9 h-9 rounded-xl bg-emeraldbrand-50 text-emeraldbrand-700 flex items-center justify-center mx-auto mb-2">
+                  <i class="fa-solid fa-hospital"></i>
+                </div>
+                <div class="font-display text-sm text-deepslate">Hospital Records</div>
+                <div class="text-[11px] text-mutedslate mt-0.5">Patients &amp; prescriptions</div>
+              </div>
+            </div>
+            <p class="text-xs text-emeraldbrand-800 mt-2">Fast, organized access with reduced data duplication across teams.</p>
+          </div>
+        </div>
+
+        <!-- 5 Key Points -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-alabaster rounded-2xl border border-warmborder p-4">
+            <span class="text-xs font-bold text-emeraldbrand-700 block mb-1">01 • Definition</span>
+            <p class="text-xs sm:text-sm font-medium text-deepslate">An organized collection of related data.</p>
+          </div>
+          <div class="bg-alabaster rounded-2xl border border-warmborder p-4">
+            <span class="text-xs font-bold text-emeraldbrand-700 block mb-1">02 • Structure</span>
+            <p class="text-xs sm:text-sm font-medium text-deepslate">Stores information in a structured manner.</p>
+          </div>
+          <div class="bg-alabaster rounded-2xl border border-warmborder p-4">
+            <span class="text-xs font-bold text-emeraldbrand-700 block mb-1">03 • Control</span>
+            <p class="text-xs sm:text-sm font-medium text-deepslate">Allows users to access and manage data.</p>
+          </div>
+          <div class="bg-alabaster rounded-2xl border border-warmborder p-4">
+            <span class="text-xs font-bold text-coral-600 block mb-1">04 • Efficiency</span>
+            <p class="text-xs sm:text-sm font-medium text-deepslate">Reduces unnecessary data duplication.</p>
+          </div>
+          <div class="bg-alabaster rounded-2xl border border-warmborder p-4 sm:col-span-2 lg:col-span-1">
+            <span class="text-xs font-bold text-coral-600 block mb-1">05 • Examples</span>
+            <p class="text-xs sm:text-sm font-medium text-deepslate">Student, banking, and hospital records.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 3: TYPES OF DATABASES (INTERACTIVE MODEL VIEWER)    -->
+    <!-- ========================================================= -->
+    <section class="slide-panel" data-title="3. Types of Databases" data-tag="Data Models">
+      <div class="card-elevated rounded-3xl p-6 sm:p-10">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 inline-block mb-2">
+            Slide 03 • Interactive Data Models
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-deepslate">Types of Databases</h2>
+          <p class="text-mutedslate text-sm mt-1">Click any of the 5 database models below to inspect its visual structure.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Left: 5 Selectable Model Cards -->
+          <div class="lg:col-span-6 space-y-2.5" id="dbTypeButtons">
+            <button onclick="selectDbType('hierarchical')" data-type="hierarchical" class="dbtype-btn w-full text-left p-3.5 rounded-2xl border-2 border-emeraldbrand-600 bg-emeraldbrand-50/70 transition-all cursor-pointer">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm sm:text-base text-deepslate">1. Hierarchical Database</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emeraldbrand-700 text-white">Tree Model</span>
+              </div>
+              <p class="text-xs text-mutedslate mt-0.5">Organizes data in a tree-like parent-child structure.</p>
+            </button>
+
+            <button onclick="selectDbType('network')" data-type="network" class="dbtype-btn w-full text-left p-3.5 rounded-2xl border border-warmborder bg-white hover:bg-alabaster transition-all cursor-pointer">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm sm:text-base text-deepslate">2. Network Database</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-alabaster text-mutedslate border border-warmborder">Graph Links</span>
+              </div>
+              <p class="text-xs text-mutedslate mt-0.5">Organizes data using interconnected records.</p>
+            </button>
+
+            <button onclick="selectDbType('relational')" data-type="relational" class="dbtype-btn w-full text-left p-3.5 rounded-2xl border border-warmborder bg-white hover:bg-alabaster transition-all cursor-pointer">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm sm:text-base text-deepslate">3. Relational Database</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-coral-50 text-coral-700 border border-coral-200">Tables</span>
+              </div>
+              <p class="text-xs text-mutedslate mt-0.5">Stores data in tables with rows and columns.</p>
+            </button>
+
+            <button onclick="selectDbType('object')" data-type="object" class="dbtype-btn w-full text-left p-3.5 rounded-2xl border border-warmborder bg-white hover:bg-alabaster transition-all cursor-pointer">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm sm:text-base text-deepslate">4. Object-Oriented Database</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-alabaster text-mutedslate border border-warmborder">OOP Objects</span>
+              </div>
+              <p class="text-xs text-mutedslate mt-0.5">Stores data as objects with attributes and methods.</p>
+            </button>
+
+            <button onclick="selectDbType('nosql')" data-type="nosql" class="dbtype-btn w-full text-left p-3.5 rounded-2xl border border-warmborder bg-white hover:bg-alabaster transition-all cursor-pointer">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm sm:text-base text-deepslate">5. NoSQL Database</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-alabaster text-mutedslate border border-warmborder">Flexible JSON</span>
+              </div>
+              <p class="text-xs text-mutedslate mt-0.5">Stores data using flexible structures such as documents and key-value pairs.</p>
+            </button>
+          </div>
+
+          <!-- Right: Live SVG / HTML Visual Diagram Canvas -->
+          <div class="lg:col-span-6 bg-alabaster rounded-2xl border border-warmborder p-6 min-h-[330px] flex flex-col justify-between">
+            <div class="flex items-center justify-between border-b border-warmborder pb-3 mb-4">
+              <span id="dbDiagramTitle" class="font-display text-lg text-emeraldbrand-700">Hierarchical Database Structure</span>
+              <span class="text-xs font-mono text-mutedslate">Visual Blueprint</span>
+            </div>
+
+            <div id="dbDiagramStage" class="flex-1 flex items-center justify-center">
+              <!-- Populated dynamically via JS -->
+            </div>
+
+            <p id="dbDiagramCaption" class="text-xs text-mutedslate border-t border-warmborder pt-3 mt-4">
+              Each child node has a single parent node, forming an inverted tree hierarchy.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 4: WHAT IS DBMS?                                    -->
+    <!-- ========================================================= -->
+    <section class="slide-panel" data-title="4. What is DBMS?" data-tag="DBMS Layer">
+      <div class="card-elevated rounded-3xl p-6 sm:p-10">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 inline-block mb-2">
+            Slide 04 • Software Layer
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-deepslate">What is DBMS?</h2>
+        </div>
+
+        <!-- Visual 3-Tier DBMS Architecture Diagram -->
+        <div class="bg-alabaster rounded-2xl border border-warmborder p-5 sm:p-6 mb-7">
+          <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-center text-center">
+            <!-- Users & Applications -->
+            <div class="lg:col-span-3 bg-white rounded-2xl border border-warmborder p-4 shadow-2xs">
+              <div class="w-11 h-11 rounded-xl bg-coral-50 text-coral-600 flex items-center justify-center mx-auto mb-2 text-lg">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <h3 class="text-base text-deepslate">Users &amp; Apps</h3>
+              <p class="text-xs text-mutedslate mt-1">Web portals, mobile apps &amp; analysts</p>
+            </div>
+
+            <!-- Bidirectional Connector -->
+            <div class="lg:col-span-1 flex flex-col items-center">
+              <span class="text-[10px] font-mono font-bold text-coral-600 mb-1">Queries</span>
+              <i class="fa-solid fa-arrows-left-right text-coral-600 text-lg hidden lg:block"></i>
+              <i class="fa-solid fa-arrows-up-down text-coral-600 text-lg lg:hidden"></i>
+            </div>
+
+            <!-- Central DBMS Software Layer -->
+            <div class="lg:col-span-3 bg-gradient-to-br from-emeraldbrand-800 to-emeraldbrand-600 text-white rounded-2xl p-5 shadow-md">
+              <div class="flex items-center justify-center gap-2 mb-2">
+                <i class="fa-solid fa-shield-halved text-amber-300"></i>
+                <h3 class="text-lg text-white">DBMS Software</h3>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold mt-3">
+                <span class="bg-white/15 py-1 px-2 rounded-lg">Insert / Update</span>
+                <span class="bg-white/15 py-1 px-2 rounded-lg">Delete / Retrieve</span>
+                <span class="bg-white/15 py-1 px-2 rounded-lg">Data Security</span>
+                <span class="bg-white/15 py-1 px-2 rounded-lg">Access Control</span>
+              </div>
+            </div>
+
+            <!-- Bidirectional Connector -->
+            <div class="lg:col-span-1 flex flex-col items-center">
+              <span class="text-[10px] font-mono font-bold text-emeraldbrand-700 mb-1">Read/Write</span>
+              <i class="fa-solid fa-arrows-left-right text-emeraldbrand-700 text-lg hidden lg:block"></i>
+              <i class="fa-solid fa-arrows-up-down text-emeraldbrand-700 text-lg lg:hidden"></i>
+            </div>
+
+            <!-- Physical Database Storage -->
+            <div class="lg:col-span-3 bg-white rounded-2xl border border-warmborder p-4 shadow-2xs">
+              <div class="w-11 h-11 rounded-xl bg-emeraldbrand-50 text-emeraldbrand-700 flex items-center justify-center mx-auto mb-2 text-lg">
+                <i class="fa-solid fa-hard-drive"></i>
+              </div>
+              <h3 class="text-base text-deepslate">Database Storage</h3>
+              <p class="text-xs text-mutedslate mt-1">Structured tables, indexes &amp; logs</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Key Points -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white rounded-2xl border border-warmborder p-4">
+            <span class="text-xs font-bold text-emeraldbrand-700 block mb-1">1. Full Form</span>
+            <p class="text-xs sm:text-sm text-deepslate">DBMS stands for <strong>Database Management System</strong>.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-warmborder p-4">
+            <span class="text-xs font-bold text-emeraldbrand-700 block mb-1">2. Core Role</span>
+            <p class="text-xs sm:text-sm text-deepslate">Software used to create and manage databases.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-warmborder p-4">
+            <span class="text-xs font-bold text-coral-600 block mb-1">3. CRUD Operations</span>
+            <p class="text-xs sm:text-sm text-deepslate">Allows users to insert, update, delete and retrieve data.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-warmborder p-4">
+            <span class="text-xs font-bold text-emeraldbrand-700 block mb-1">4. Governance</span>
+            <p class="text-xs sm:text-sm text-deepslate">Provides data security and controlled access.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-warmborder p-4 sm:col-span-2 lg:col-span-1">
+            <span class="text-xs font-bold text-coral-600 block mb-1">5. Examples</span>
+            <p class="text-xs sm:text-sm text-deepslate">MySQL, Oracle, PostgreSQL &amp; MS SQL Server.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 5: TYPES OF DBMS                                    -->
+    <!-- ========================================================= -->
+    <section class="slide-panel" data-title="5. Types of DBMS" data-tag="DBMS Engines">
+      <div class="card-elevated rounded-3xl p-6 sm:p-10">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 inline-block mb-2">
+            Slide 05 • Engine Classification
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-deepslate">Types of DBMS</h2>
+          <p class="text-mutedslate text-sm mt-1">Five major DBMS categories classified by how they organize and link data.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- 1. Hierarchical DBMS -->
+          <div class="bg-alabaster rounded-2xl border border-warmborder p-5 hover:border-emeraldbrand-500 transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 flex items-center justify-center">
+                <i class="fa-solid fa-sitemap"></i>
+              </div>
+              <span class="text-xs font-mono font-bold text-mutedslate">#01</span>
+            </div>
+            <h3 class="text-lg text-deepslate mb-1">Hierarchical DBMS</h3>
+            <p class="text-sm text-mutedslate mb-3">Manages data in a tree structure with parent-child relationships.</p>
+            <span class="inline-block text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-white border border-warmborder text-deepslate">
+              e.g., IBM IMS
+            </span>
+          </div>
+
+          <!-- 2. Network DBMS -->
+          <div class="bg-alabaster rounded-2xl border border-warmborder p-5 hover:border-emeraldbrand-500 transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-coral-50 text-coral-600 border border-coral-200 flex items-center justify-center">
+                <i class="fa-solid fa-circle-nodes"></i>
+              </div>
+              <span class="text-xs font-mono font-bold text-mutedslate">#02</span>
+            </div>
+            <h3 class="text-lg text-deepslate mb-1">Network DBMS</h3>
+            <p class="text-sm text-mutedslate mb-3">Manages data through multiple interconnected connections.</p>
+            <span class="inline-block text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-white border border-warmborder text-deepslate">
+              e.g., IDMS, RDM Server
+            </span>
+          </div>
+
+          <!-- 3. Relational DBMS (RDBMS) -->
+          <div class="bg-emeraldbrand-50/70 rounded-2xl border-2 border-emeraldbrand-600 p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-emeraldbrand-700 text-white flex items-center justify-center">
+                <i class="fa-solid fa-table"></i>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emeraldbrand-700 text-white">Most Popular</span>
+            </div>
+            <h3 class="text-lg text-deepslate mb-1">Relational DBMS (RDBMS)</h3>
+            <p class="text-sm text-deepslate mb-3">Manages data using related tables with rows and columns.</p>
+            <span class="inline-block text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-white border border-emeraldbrand-200 text-emeraldbrand-800">
+              e.g., MySQL, PostgreSQL
+            </span>
+          </div>
+
+          <!-- 4. Object-Oriented DBMS -->
+          <div class="bg-alabaster rounded-2xl border border-warmborder p-5 hover:border-emeraldbrand-500 transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-coral-50 text-coral-600 border border-coral-200 flex items-center justify-center">
+                <i class="fa-solid fa-cubes"></i>
+              </div>
+              <span class="text-xs font-mono font-bold text-mutedslate">#04</span>
+            </div>
+            <h3 class="text-lg text-deepslate mb-1">Object-Oriented DBMS</h3>
+            <p class="text-sm text-mutedslate mb-3">Manages data as objects directly aligned with OOP languages.</p>
+            <span class="inline-block text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-white border border-warmborder text-deepslate">
+              e.g., db4o, ObjectDB
+            </span>
+          </div>
+
+          <!-- 5. NoSQL DBMS -->
+          <div class="bg-alabaster rounded-2xl border border-warmborder p-5 hover:border-emeraldbrand-500 transition-all md:col-span-2 lg:col-span-2">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 flex items-center justify-center">
+                <i class="fa-solid fa-file-code"></i>
+              </div>
+              <span class="text-xs font-mono font-bold text-mutedslate">#05</span>
+            </div>
+            <h3 class="text-lg text-deepslate mb-1">NoSQL DBMS</h3>
+            <p class="text-sm text-mutedslate mb-3">Manages non-relational and flexible data structures such as JSON documents, key-value stores, and graphs.</p>
+            <span class="inline-block text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-white border border-warmborder text-deepslate">
+              e.g., MongoDB, Redis
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 6: DBMS VS RDBMS                                    -->
+    <!-- ========================================================= -->
+    <section class="slide-panel" data-title="6. DBMS vs RDBMS" data-tag="Comparison">
+      <div class="card-elevated rounded-3xl p-6 sm:p-10">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 inline-block mb-2">
+            Slide 06 • Head-to-Head Comparison
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-deepslate">DBMS vs RDBMS</h2>
+        </div>
+
+        <!-- Top Visual Highlight Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div class="rounded-2xl border border-warmborder bg-alabaster p-5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xl text-deepslate">DBMS</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-warmborder text-mutedslate">General Purpose</span>
+            </div>
+            <p class="text-xs sm:text-sm text-mutedslate">Manages data as files or model-specific structures without mandatory tabular links.</p>
+          </div>
+          <div class="rounded-2xl border-2 border-emeraldbrand-600 bg-emeraldbrand-50/60 p-5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xl text-emeraldbrand-800">RDBMS</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emeraldbrand-700 text-white">Relational Tables</span>
+            </div>
+            <p class="text-xs sm:text-sm text-deepslate">Organizes data into structured rows &amp; columns and connects tables via Primary &amp; Foreign Keys.</p>
+          </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="rounded-2xl border border-warmborder overflow-hidden shadow-2xs">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-deepslate text-white text-sm">
+                <th class="py-3.5 px-5 font-display w-1/2 border-r border-slate-700">DBMS</th>
+                <th class="py-3.5 px-5 font-display w-1/2 bg-emeraldbrand-700">RDBMS</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmborder text-xs sm:text-sm">
+              <tr class="bg-white">
+                <td class="py-3.5 px-5 border-r border-warmborder text-mutedslate">General database management system</td>
+                <td class="py-3.5 px-5 font-semibold text-deepslate bg-emeraldbrand-50/35">Relational database management system</td>
+              </tr>
+              <tr class="bg-alabaster">
+                <td class="py-3.5 px-5 border-r border-warmborder text-mutedslate">May use different data structures</td>
+                <td class="py-3.5 px-5 font-semibold text-deepslate bg-emeraldbrand-50/55">Organizes data in tables</td>
+              </tr>
+              <tr class="bg-white">
+                <td class="py-3.5 px-5 border-r border-warmborder text-mutedslate">Relationships depend on the database model</td>
+                <td class="py-3.5 px-5 font-semibold text-deepslate bg-emeraldbrand-50/35">Supports relationships between tables</td>
+              </tr>
+              <tr class="bg-alabaster">
+                <td class="py-3.5 px-5 border-r border-warmborder font-mono text-xs sm:text-sm text-coral-700 font-semibold">Example: Hierarchical DBMS</td>
+                <td class="py-3.5 px-5 font-mono text-xs sm:text-sm text-emeraldbrand-700 font-bold bg-emeraldbrand-50/55">Example: MySQL</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 7: INTRODUCTION TO SQL AND MYSQL                    -->
+    <!-- ========================================================= -->
+    <section class="slide-panel" data-title="7. Intro to SQL & MySQL" data-tag="SQL & MySQL">
+      <div class="card-elevated rounded-3xl p-6 sm:p-10">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 inline-block mb-2">
+            Slide 07 • Query Language &amp; RDBMS
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-deepslate">Introduction to SQL and MySQL</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: 5 Key Points -->
+          <div class="lg:col-span-6 space-y-3">
+            <div class="bg-alabaster rounded-2xl border border-warmborder p-3.5 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-emeraldbrand-700 text-white font-display text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <p class="text-xs sm:text-sm text-deepslate"><strong>SQL</strong> stands for Structured Query Language.</p>
+            </div>
+            <div class="bg-alabaster rounded-2xl border border-warmborder p-3.5 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-emeraldbrand-700 text-white font-display text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <p class="text-xs sm:text-sm text-deepslate">SQL is used to communicate with relational databases.</p>
+            </div>
+            <div class="bg-alabaster rounded-2xl border border-warmborder p-3.5 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-coral-600 text-white font-display text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <p class="text-xs sm:text-sm text-deepslate"><strong>MySQL</strong> is a relational database management system.</p>
+            </div>
+            <div class="bg-alabaster rounded-2xl border border-warmborder p-3.5 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-emeraldbrand-700 text-white font-display text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+              <p class="text-xs sm:text-sm text-deepslate">SQL commands help create, retrieve and modify data.</p>
+            </div>
+            <div class="bg-alabaster rounded-2xl border border-warmborder p-3.5 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-coral-600 text-white font-display text-xs flex items-center justify-center shrink-0 mt-0.5">5</span>
+              <p class="text-xs sm:text-sm text-deepslate">MySQL uses SQL to manage database operations.</p>
+            </div>
+          </div>
+
+          <!-- Right: Interactive SQL Block + Run Output -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="rounded-2xl bg-deepslate text-slate-100 border border-slate-800 shadow-lg overflow-hidden">
+              <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-coral-500"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emeraldbrand-500"></span>
+                  <span class="ml-1 text-xs font-mono text-slate-400">Example SQL</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="copyCodeBlock('slide7SqlCode')" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700 transition-colors cursor-pointer">
+                    <i class="fa-regular fa-copy mr-1"></i> Copy
+                  </button>
+                  <button onclick="runSlide7Sql()" class="text-xs font-bold bg-coral-600 hover:bg-coral-500 text-white px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                    <i class="fa-solid fa-play mr-1"></i> Run Query
+                  </button>
+                </div>
+              </div>
+              <pre id="slide7SqlCode" class="p-5 text-sm font-mono leading-loose overflow-x-auto"><code><span class="text-emeraldbrand-400 font-semibold">CREATE DATABASE</span> college_db;
+
+<span class="text-emeraldbrand-400 font-semibold">USE</span> college_db;
+
+<span class="text-emeraldbrand-400 font-semibold">SHOW DATABASES</span>;</code></pre>
+            </div>
+
+            <!-- Simulated Output Panel -->
+            <div id="slide7Output" class="hidden rounded-2xl border border-emeraldbrand-200 bg-emeraldbrand-50/70 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase text-emeraldbrand-800"><i class="fa-solid fa-terminal mr-1"></i> MySQL Output</span>
+                <span class="text-[11px] font-mono text-emeraldbrand-700">Query OK (0.01 sec)</span>
+              </div>
+              <div class="bg-white rounded-xl border border-emeraldbrand-200 overflow-hidden font-mono text-xs">
+                <div class="bg-slate-100 px-3 py-1.5 font-bold text-deepslate border-b border-warmborder">Database</div>
+                <div class="divide-y divide-warmborder">
+                  <div class="px-3 py-1.5 font-bold text-emeraldbrand-700 bg-emeraldbrand-50/50">college_db</div>
+                  <div class="px-3 py-1.5 text-mutedslate">information_schema</div>
+                  <div class="px-3 py-1.5 text-mutedslate">mysql</div>
+                  <div class="px-3 py-1.5 text-mutedslate">sys</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 8: UNDERSTANDING DATABASE STRUCTURE                 -->
+    <!-- ========================================================= -->
+    <section class="slide-panel" data-title="8. Database Structure" data-tag="Tables & Schema">
+      <div class="card-elevated rounded-3xl p-6 sm:p-10">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 inline-block mb-2">
+            Slide 08 • Interactive Table Anatomy
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-deepslate">Understanding Database Structure</h2>
+          <p class="text-mutedslate text-sm mt-1">Click or hover each concept on the left to highlight it on the live <code class="text-emeraldbrand-700 font-semibold">students</code> table.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Left: 5 Interactive Concept Cards -->
+          <div class="lg:col-span-5 space-y-2.5">
+            <button onmouseenter="highlightStructure('database')" onclick="highlightStructure('database')" data-part="database" class="struct-btn w-full text-left p-3.5 rounded-2xl border-2 border-emeraldbrand-600 bg-emeraldbrand-50/70 transition-all cursor-pointer">
+              <h3 class="text-sm text-deepslate">1. Database</h3>
+              <p class="text-xs text-mutedslate">Container that stores related tables (<code class="text-emeraldbrand-700">college_db</code>).</p>
+            </button>
+
+            <button onmouseenter="highlightStructure('table')" onclick="highlightStructure('table')" data-part="table" class="struct-btn w-full text-left p-3.5 rounded-2xl border border-warmborder bg-white hover:bg-alabaster transition-all cursor-pointer">
+              <h3 class="text-sm text-deepslate">2. Table</h3>
+              <p class="text-xs text-mutedslate">Stores related information (<code class="text-emeraldbrand-700">students</code>).</p>
+            </button>
+
+            <button onmouseenter="highlightStructure('row')" onclick="highlightStructure('row')" data-part="row" class="struct-btn w-full text-left p-3.5 rounded-2xl border border-warmborder bg-white hover:bg-alabaster transition-all cursor-pointer">
+              <h3 class="text-sm text-deepslate">3. Row</h3>
+              <p class="text-xs text-mutedslate">Represents one complete record (e.g., 101 Arun).</p>
+            </button>
+
+            <button onmouseenter="highlightStructure('column')" onclick="highlightStructure('column')" data-part="column" class="struct-btn w-full text-left p-3.5 rounded-2xl border border-warmborder bg-white hover:bg-alabaster transition-all cursor-pointer">
+              <h3 class="text-sm text-deepslate">4. Column</h3>
+              <p class="text-xs text-mutedslate">Represents an attribute or field (<code class="text-emeraldbrand-700">department</code>).</p>
+            </button>
+
+            <button onmouseenter="highlightStructure('datatype')" onclick="highlightStructure('datatype')" data-part="datatype" class="struct-btn w-full text-left p-3.5 rounded-2xl border border-warmborder bg-white hover:bg-alabaster transition-all cursor-pointer">
+              <h3 class="text-sm text-deepslate">5. Data Type</h3>
+              <p class="text-xs text-mutedslate">Defines the type of value stored (<code class="text-coral-600">INT</code>, <code class="text-coral-600">VARCHAR</code>).</p>
+            </button>
+          </div>
+
+          <!-- Right: Interactive Database Container & Table -->
+          <div class="lg:col-span-7">
+            <div id="structDbFrame" class="rounded-2xl border-2 border-emeraldbrand-600 bg-emeraldbrand-50/40 p-4 sm:p-5 transition-all">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center gap-2 text-xs font-mono font-bold text-emeraldbrand-800 bg-white px-3 py-1 rounded-lg border border-emeraldbrand-200">
+                  <i class="fa-solid fa-database text-emeraldbrand-600"></i> Database: college_db
+                </span>
+                <span id="structBadge" class="text-xs font-bold text-emeraldbrand-700 bg-emeraldbrand-100 px-3 py-1 rounded-full">
+                  Inspecting: Database Container
+                </span>
+              </div>
+
+              <div id="structTableFrame" class="overflow-x-auto rounded-xl border-2 border-warmborder bg-white shadow-2xs transition-all">
+                <div class="px-4 py-2 bg-deepslate text-white text-xs font-mono flex justify-between">
+                  <span>Table: students</span>
+                  <span class="text-slate-400">3 Rows × 4 Columns</span>
+                </div>
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-800 text-white font-mono text-xs sm:text-sm">
+                      <th class="py-2.5 px-4 border-r border-slate-700">
+                        student_id
+                        <span class="dtype-tag hidden block text-[10px] text-emeraldbrand-400 font-normal">INT</span>
+                      </th>
+                      <th class="py-2.5 px-4 border-r border-slate-700">
+                        name
+                        <span class="dtype-tag hidden block text-[10px] text-coral-400 font-normal">VARCHAR</span>
+                      </th>
+                      <th class="py-2.5 px-4 border-r border-slate-700">
+                        age
+                        <span class="dtype-tag hidden block text-[10px] text-emeraldbrand-400 font-normal">INT</span>
+                      </th>
+                      <th class="py-2.5 px-4 struct-col transition-colors">
+                        department
+                        <span class="dtype-tag hidden block text-[10px] text-coral-400 font-normal">VARCHAR</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-warmborder text-sm">
+                    <tr id="structRow1" class="transition-colors">
+                      <td class="py-3 px-4 font-mono font-bold text-deepslate">101</td>
+                      <td class="py-3 px-4 font-medium text-deepslate">Arun</td>
+                      <td class="py-3 px-4 font-mono text-mutedslate">21</td>
+                      <td class="py-3 px-4 struct-col transition-colors font-mono font-semibold text-emeraldbrand-700">CSE</td>
+                    </tr>
+                    <tr>
+                      <td class="py-3 px-4 font-mono font-bold text-deepslate">102</td>
+                      <td class="py-3 px-4 font-medium text-deepslate">Priya</td>
+                      <td class="py-3 px-4 font-mono text-mutedslate">20</td>
+                      <td class="py-3 px-4 struct-col transition-colors font-mono font-semibold text-emeraldbrand-700">IT</td>
+                    </tr>
+                    <tr>
+                      <td class="py-3 px-4 font-mono font-bold text-deepslate">103</td>
+                      <td class="py-3 px-4 font-medium text-deepslate">Rahul</td>
+                      <td class="py-3 px-4 font-mono text-mutedslate">22</td>
+                      <td class="py-3 px-4 struct-col transition-colors font-mono font-semibold text-emeraldbrand-700">ECE</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 9: INTRODUCTION TO MYSQL WORKBENCH                  -->
+    <!-- ========================================================= -->
+    <section class="slide-panel" data-title="9. MySQL Workbench" data-tag="GUI Tooling">
+      <div class="card-elevated rounded-3xl p-6 sm:p-10">
+        <div class="mb-5">
+          <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 inline-block mb-2">
+            Slide 09 • Interactive GUI Tour
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-deepslate">Introduction to MySQL Workbench</h2>
+        </div>
+
+        <!-- 5 Key Points Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-5">
+          <button onclick="focusWorkbenchPanel('server')" class="text-left bg-alabaster hover:bg-emeraldbrand-50 rounded-xl border border-warmborder p-3 transition-colors cursor-pointer">
+            <span class="text-[11px] font-bold text-emeraldbrand-700 uppercase block">1. MySQL Server</span>
+            <span class="text-xs text-deepslate">The core database engine.</span>
+          </button>
+          <button onclick="focusWorkbenchPanel('workbench')" class="text-left bg-alabaster hover:bg-emeraldbrand-50 rounded-xl border border-warmborder p-3 transition-colors cursor-pointer">
+            <span class="text-[11px] font-bold text-emeraldbrand-700 uppercase block">2. MySQL Workbench</span>
+            <span class="text-xs text-deepslate">Graphical interface for MySQL.</span>
+          </button>
+          <button onclick="focusWorkbenchPanel('editor')" class="text-left bg-alabaster hover:bg-coral-50 rounded-xl border border-warmborder p-3 transition-colors cursor-pointer">
+            <span class="text-[11px] font-bold text-coral-600 uppercase block">3. SQL Editor</span>
+            <span class="text-xs text-deepslate">Allows users to write queries.</span>
+          </button>
+          <button onclick="focusWorkbenchPanel('schemas')" class="text-left bg-alabaster hover:bg-emeraldbrand-50 rounded-xl border border-warmborder p-3 transition-colors cursor-pointer">
+            <span class="text-[11px] font-bold text-emeraldbrand-700 uppercase block">4. Schemas Panel</span>
+            <span class="text-xs text-deepslate">Displays databases &amp; tables.</span>
+          </button>
+          <button onclick="focusWorkbenchPanel('results')" class="text-left bg-alabaster hover:bg-coral-50 rounded-xl border border-warmborder p-3 transition-colors cursor-pointer sm:col-span-2 lg:col-span-1">
+            <span class="text-[11px] font-bold text-coral-600 uppercase block">5. Results Grid</span>
+            <span class="text-xs text-deepslate">Displays query output.</span>
+          </button>
+        </div>
+
+        <!-- Active Panel Callout Banner -->
+        <div id="wbFocusBanner" class="mb-4 px-4 py-2.5 rounded-xl bg-emeraldbrand-50 border border-emeraldbrand-200 text-xs sm:text-sm font-medium text-emeraldbrand-900 flex items-center justify-between gap-2">
+          <span><i class="fa-solid fa-circle-info text-emeraldbrand-700 mr-1.5"></i> Click any panel inside the Workbench mockup below—or hit <strong>Execute Query</strong>—to inspect its role.</span>
+          <button onclick="executeWorkbenchDemo()" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg bg-coral-600 hover:bg-coral-700 text-white cursor-pointer">
+            ⚡ Execute Query
+          </button>
+        </div>
+
+        <!-- Simulated MySQL Workbench Interface -->
+        <div id="wbShell" class="rounded-2xl border-2 border-slate-300 bg-white shadow-lg overflow-hidden transition-all">
+          <!-- Titlebar -->
+          <div id="wbServerBar" onclick="focusWorkbenchPanel('server')" class="bg-deepslate text-white px-4 py-2.5 flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-coral-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emeraldbrand-500"></span>
+              <span class="ml-2 text-xs font-mono text-slate-300">MySQL Workbench • Connected to MySQL Server 8.0</span>
+            </div>
+            <span class="text-[11px] font-mono text-emeraldbrand-400">Server: Running</span>
+          </div>
+
+          <!-- Split Panels -->
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Schemas Panel -->
+            <div id="wbSchemasPane" onclick="focusWorkbenchPanel('schemas')" class="lg:col-span-3 bg-alabaster border-b lg:border-b-0 lg:border-r border-warmborder p-4 cursor-pointer transition-all">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-mutedslate mb-2.5 flex items-center justify-between">
+                <span>Schemas Panel</span>
+                <i class="fa-solid fa-rotate text-emeraldbrand-700"></i>
+              </div>
+              <div class="font-mono text-xs space-y-1.5 text-deepslate">
+                <div class="font-bold text-emeraldbrand-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-database text-emeraldbrand-600"></i> college_db
+                </div>
+                <div class="pl-4 text-mutedslate">└─ Tables</div>
+                <div class="pl-7 font-semibold text-deepslate bg-white px-2 py-1 rounded border border-warmborder">
+                  <i class="fa-solid fa-table text-emeraldbrand-600 mr-1"></i> students
+                </div>
+              </div>
+            </div>
+
+            <!-- SQL Editor + Results Grid -->
+            <div class="lg:col-span-9 flex flex-col">
+              <!-- SQL Editor -->
+              <div id="wbEditorPane" onclick="focusWorkbenchPanel('editor')" class="cursor-pointer transition-all">
+                <div class="px-4 py-1.5 bg-slate-100 border-b border-warmborder flex items-center justify-between">
+                  <span class="text-[11px] font-mono font-bold text-deepslate">SQL Editor — Query 1</span>
+                  <span class="text-[11px] text-mutedslate">Click to inspect SQL Editor</span>
+                </div>
+                <pre class="p-4 bg-slate-900 text-slate-100 font-mono text-xs sm:text-sm leading-relaxed"><code><span class="text-emeraldbrand-400">USE</span> college_db;
+<span class="text-emeraldbrand-400">SELECT</span> * <span class="text-emeraldbrand-400">FROM</span> students;</code></pre>
+              </div>
+
+              <!-- Results Grid -->
+              <div id="wbResultsPane" onclick="focusWorkbenchPanel('results')" class="p-4 bg-white border-t border-warmborder cursor-pointer transition-all">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-emeraldbrand-700 mb-2 flex items-center justify-between">
+                  <span>Results Grid</span>
+                  <span id="wbGridStatus" class="font-mono font-normal text-mutedslate">3 rows returned</span>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-warmborder">
+                  <table class="w-full text-left font-mono text-xs">
+                    <thead class="bg-alabaster text-deepslate border-b border-warmborder">
+                      <tr>
+                        <th class="py-1.5 px-3">student_id</th>
+                        <th class="py-1.5 px-3">name</th>
+                        <th class="py-1.5 px-3">age</th>
+                        <th class="py-1.5 px-3">department</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-warmborder text-deepslate">
+                      <tr>
+                        <td class="py-1.5 px-3 font-bold">101</td>
+                        <td class="py-1.5 px-3">Arun</td>
+                        <td class="py-1.5 px-3">21</td>
+                        <td class="py-1.5 px-3 text-emeraldbrand-700">CSE</td>
+                      </tr>
+                      <tr>
+                        <td class="py-1.5 px-3 font-bold">102</td>
+                        <td class="py-1.5 px-3">Priya</td>
+                        <td class="py-1.5 px-3">20</td>
+                        <td class="py-1.5 px-3 text-emeraldbrand-700">IT</td>
+                      </tr>
+                      <tr>
+                        <td class="py-1.5 px-3 font-bold">103</td>
+                        <td class="py-1.5 px-3">Rahul</td>
+                        <td class="py-1.5 px-3">22</td>
+                        <td class="py-1.5 px-3 text-emeraldbrand-700">ECE</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 10: INTERVIEW PREP – 15 TIERED QUESTIONS            -->
+    <!-- ========================================================= -->
+    <section class="slide-panel" data-title="10. Interview Prep – 15 Tiered Questions" data-tag="Interview Prep">
+      <div class="card-elevated rounded-3xl p-6 sm:p-8">
+        <!-- Header & Live Score -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-warmborder mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-700 border border-emeraldbrand-200 inline-block mb-1.5">
+              Slide 10 • Assessment &amp; Interview Prep
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-deepslate">Interview Prep – 15 Tiered Questions</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-alabaster border border-warmborder rounded-2xl px-4 py-2 flex items-center gap-3">
+              <div>
+                <div class="text-[11px] font-bold uppercase text-mutedslate">Live Score</div>
+                <div class="font-display font-extrabold text-xl text-emeraldbrand-700">
+                  <span id="quizScore">0</span> <span class="text-sm font-medium text-mutedslate">/ 15</span>
+                </div>
+              </div>
+              <div class="h-8 w-px bg-warmborder"></div>
+              <div>
+                <div class="text-[11px] font-bold uppercase text-mutedslate">Answered</div>
+                <div class="font-display font-bold text-base text-deepslate">
+                  <span id="quizAnswered">0</span> / 15
+                </div>
+              </div>
+            </div>
+
+            <button onclick="resetQuiz()" class="text-xs font-bold text-coral-700 bg-coral-50 hover:bg-coral-100 border border-coral-200 px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer">
+              <i class="fa-solid fa-rotate-left mr-1"></i> Reset Quiz
+            </button>
+          </div>
+        </div>
+
+        <!-- Difficulty Filter Tabs -->
+        <div class="flex flex-wrap items-center gap-2 mb-5" id="quizFilterTabs">
+          <button onclick="filterQuiz('All')" data-filter="All" class="quiz-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emeraldbrand-700 text-white shadow-2xs cursor-pointer transition-all">
+            All (15)
+          </button>
+          <button onclick="filterQuiz('Easy')" data-filter="Easy" class="quiz-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-alabaster text-deepslate border border-warmborder hover:bg-emeraldbrand-50 cursor-pointer transition-all">
+            Easy (1–5)
+          </button>
+          <button onclick="filterQuiz('Medium')" data-filter="Medium" class="quiz-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-alabaster text-deepslate border border-warmborder hover:bg-emeraldbrand-50 cursor-pointer transition-all">
+            Medium (6–10)
+          </button>
+          <button onclick="filterQuiz('Advanced')" data-filter="Advanced" class="quiz-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-alabaster text-deepslate border border-warmborder hover:bg-emeraldbrand-50 cursor-pointer transition-all">
+            Advanced (11–15)
+          </button>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="quizContainer" class="space-y-4 max-h-[52vh] overflow-y-auto pr-1">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 11: QUICK CHECK – 10 SIMPLE QUESTIONS (FINAL SLIDE) -->
+    <!-- ========================================================= -->
+    <section class="slide-panel" data-title="11. Quick Check – 10 Simple Questions" data-tag="Final Review">
+      <div class="card-elevated rounded-3xl p-6 sm:p-8">
+        <!-- Header & Live Score -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-warmborder mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-coral-50 text-coral-700 border border-coral-200 inline-block mb-1.5">
+              Slide 11 • Final Concept Recap
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-deepslate">Quick Check – 10 Simple Questions</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-alabaster border border-warmborder rounded-2xl px-4 py-2 flex items-center gap-3">
+              <div>
+                <div class="text-[11px] font-bold uppercase text-mutedslate">Quick Score</div>
+                <div class="font-display font-extrabold text-xl text-emeraldbrand-700">
+                  <span id="quickScore">0</span> <span class="text-sm font-medium text-mutedslate">/ 10</span>
+                </div>
+              </div>
+              <div class="h-8 w-px bg-warmborder"></div>
+              <div>
+                <div class="text-[11px] font-bold uppercase text-mutedslate">Answered</div>
+                <div class="font-display font-bold text-base text-deepslate">
+                  <span id="quickAnswered">0</span> / 10
+                </div>
+              </div>
+            </div>
+
+            <button onclick="resetQuickQuiz()" class="text-xs font-bold text-coral-700 bg-coral-50 hover:bg-coral-100 border border-coral-200 px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer">
+              <i class="fa-solid fa-rotate-left mr-1"></i> Reset Quiz
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Check Questions Container -->
+        <div id="quickQuizContainer" class="space-y-4 max-h-[55vh] overflow-y-auto pr-1">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM PRESENTATION CONTROLS -->
+  <footer class="sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-warmborder py-3 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <button id="prevBtn" onclick="changeSlide(-1)" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold bg-alabaster text-deepslate border border-warmborder hover:bg-emeraldbrand-50 hover:border-emeraldbrand-200 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Previous</span>
+      </button>
+
+      <div class="hidden sm:flex items-center gap-2 text-xs text-mutedslate">
+        <kbd class="px-2 py-1 bg-alabaster border border-warmborder rounded text-deepslate font-mono">←</kbd>
+        <kbd class="px-2 py-1 bg-alabaster border border-warmborder rounded text-deepslate font-mono">→</kbd>
+        <span>Use arrow keys or swipe to switch slides</span>
+      </div>
+
+      <button id="nextBtn" onclick="changeSlide(1)" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold bg-emeraldbrand-700 hover:bg-emeraldbrand-800 text-white shadow-sm disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer">
+        <span>Next</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. SLIDE NAVIGATION, DROPDOWN, KEYBOARD & SWIPE
+    // =========================================================
+    const slides = Array.from(document.querySelectorAll('.slide-panel'));
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    const progressBar = document.getElementById('progressBar');
+    const slideCounterBadge = document.getElementById('slideCounterBadge');
+    const slideDropdown = document.getElementById('slideDropdown');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const overviewModal = document.getElementById('overviewModal');
+    const overviewGrid = document.getElementById('overviewGrid');
+
+    function initPresentation() {
+      overviewGrid.innerHTML = '';
+      slideDropdown.innerHTML = '';
+
+      slides.forEach((slide, idx) => {
+        const title = slide.getAttribute('data-title') || `Slide ${idx + 1}`;
+        const tag = slide.getAttribute('data-tag') || 'Lesson';
+
+        // Dropdown Option
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = title;
+        slideDropdown.appendChild(opt);
+
+        // Overview Modal Card
+        const card = document.createElement('button');
+        card.className = 'overview-card text-left p-4 rounded-2xl border border-warmborder bg-alabaster hover:bg-emeraldbrand-50 hover:border-emeraldbrand-200 transition-all cursor-pointer';
+        card.onclick = () => {
+          goToSlide(idx);
+          toggleOverviewModal(false);
+        };
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase text-emeraldbrand-700">Slide ${String(idx + 1).padStart(2, '0')}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-white border border-warmborder text-mutedslate">${tag}</span>
+          </div>
+          <div class="font-display font-extrabold text-sm text-deepslate">${title}</div>
+        `;
+        overviewGrid.appendChild(card);
+      });
+
+      slideDropdown.addEventListener('change', (e) => {
+        goToSlide(parseInt(e.target.value, 10));
+      });
+
+      updateSlideUI();
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      slides[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      updateSlideUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeSlide(delta) {
+      goToSlide(currentSlide + delta);
+    }
+
+    function updateSlideUI() {
+      slideCounterBadge.textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+      slideDropdown.value = currentSlide;
+
+      const pct = ((currentSlide + 1) / totalSlides) * 100;
+      progressBar.style.width = `${pct}%`;
+
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === totalSlides - 1;
+
+      if (currentSlide === totalSlides - 3) {
+        nextBtn.querySelector('span').textContent = 'Interview Quiz';
+      } else if (currentSlide === totalSlides - 2) {
+        nextBtn.querySelector('span').textContent = 'Quick Check';
+      } else {
+        nextBtn.querySelector('span').textContent = 'Next';
+      }
+
+      document.querySelectorAll('.overview-card').forEach((card, idx) => {
+        if (idx === currentSlide) {
+          card.className = 'overview-card text-left p-4 rounded-2xl border-2 border-emeraldbrand-600 bg-emeraldbrand-50/70 transition-all cursor-pointer shadow-2xs';
+        } else {
+          card.className = 'overview-card text-left p-4 rounded-2xl border border-warmborder bg-alabaster hover:bg-emeraldbrand-50 hover:border-emeraldbrand-200 transition-all cursor-pointer';
+        }
+      });
+    }
+
+    function handleProgressClick(e) {
+      const track = document.getElementById('progressTrack');
+      const rect = track.getBoundingClientRect();
+      const ratio = (e.clientX - rect.left) / rect.width;
+      const targetSlide = Math.min(totalSlides - 1, Math.max(0, Math.floor(ratio * totalSlides)));
+      goToSlide(targetSlide);
+    }
+
+    function toggleOverviewModal(show) {
+      if (show) overviewModal.classList.remove('hidden');
+      else overviewModal.classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        toggleOverviewModal(false);
+        return;
+      }
+      if (!overviewModal.classList.contains('hidden')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+      if (e.key === 'ArrowRight') changeSlide(1);
+      else if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    // Touch Swipe Navigation
+    let touchStartX = 0;
+    const stage = document.getElementById('presentationStage');
+    stage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 55) {
+        if (diff > 0) changeSlide(1);
+        else changeSlide(-1);
+      }
+    }, { passive: true });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMessage').textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-3');
+      setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-3');
+      }, 2200);
+    }
+
+    function copyCodeBlock(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('SQL code copied to clipboard!');
+    }
+
+    // =========================================================
+    // 2. SLIDE-SPECIFIC INTERACTIONS (SLIDES 1, 3, 7, 8, 9)
+    // =========================================================
+    let pipelineHighlighted = false;
+    function togglePipelineView() {
+      pipelineHighlighted = !pipelineHighlighted;
+      const outBox = document.getElementById('pipelineOutputBox');
+      if (pipelineHighlighted) {
+        outBox.classList.add('ring-4', 'ring-coral-500/25', 'scale-[1.02]');
+        showToast('Processed [85, 90, 75, 80] → Average Mark: 82.5!');
+      } else {
+        outBox.classList.remove('ring-4', 'ring-coral-500/25', 'scale-[1.02]');
+      }
+    }
+
+    // Slide 3: Database Types Visual Blueprint
+    const dbModelDiagrams = {
+      hierarchical: {
+        title: 'Hierarchical Database Structure',
+        caption: 'Organizes data in an inverted tree-like parent-child hierarchy where each child has one parent.',
+        html: `
+          <div class="flex flex-col items-center gap-3 w-full">
+            <div class="px-5 py-2.5 rounded-xl bg-emeraldbrand-700 text-white font-display text-sm shadow-sm">College (Parent)</div>
+            <div class="w-40 h-5 border-t-2 border-x-2 border-emeraldbrand-600 rounded-t-lg"></div>
+            <div class="flex gap-6">
+              <div class="flex flex-col items-center gap-2">
+                <div class="px-4 py-2 rounded-xl bg-white border-2 border-emeraldbrand-600 font-bold text-xs text-deepslate">CSE Dept</div>
+                <div class="w-0.5 h-3 bg-coral-500"></div>
+                <div class="px-3 py-1.5 rounded-lg bg-coral-50 border border-coral-200 font-mono text-[11px] text-coral-700">Student 101</div>
+              </div>
+              <div class="flex flex-col items-center gap-2">
+                <div class="px-4 py-2 rounded-xl bg-white border-2 border-emeraldbrand-600 font-bold text-xs text-deepslate">IT Dept</div>
+                <div class="w-0.5 h-3 bg-coral-500"></div>
+                <div class="px-3 py-1.5 rounded-lg bg-coral-50 border border-coral-200 font-mono text-[11px] text-coral-700">Student 102</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      network: {
+        title: 'Network Database Structure',
+        caption: 'Allows flexible many-to-many links where a single record can connect to multiple parent or peer records.',
+        html: `
+          <div class="w-full flex flex-col items-center gap-4">
+            <div class="flex gap-8">
+              <div class="px-4 py-2 rounded-xl bg-emeraldbrand-700 text-white font-bold text-xs">Course A</div>
+              <div class="px-4 py-2 rounded-xl bg-emeraldbrand-700 text-white font-bold text-xs">Course B</div>
+            </div>
+            <svg width="180" height="36" viewBox="0 0 180 36" fill="none">
+              <path d="M40 2L90 34M140 2L90 34M40 2L140 34" stroke="#EA580C" stroke-width="2" stroke-dasharray="4 3"/>
+            </svg>
+            <div class="flex gap-6">
+              <div class="px-4 py-2 rounded-xl bg-white border-2 border-coral-500 font-mono text-xs font-bold text-deepslate">Student Arun</div>
+              <div class="px-4 py-2 rounded-xl bg-white border-2 border-coral-500 font-mono text-xs font-bold text-deepslate">Student Priya</div>
+            </div>
+          </div>
+        `
+      },
+      relational: {
+        title: 'Relational Database Structure',
+        caption: 'Stores data in clean two-dimensional tables composed of horizontal rows and vertical columns.',
+        html: `
+          <div class="w-full max-w-sm bg-white rounded-xl border border-emeraldbrand-200 overflow-hidden shadow-xs">
+            <div class="bg-deepslate text-white px-3.5 py-2 text-xs font-mono">Table: students</div>
+            <table class="w-full text-left font-mono text-xs">
+              <thead class="bg-emeraldbrand-50 text-emeraldbrand-800 border-b border-warmborder">
+                <tr><th class="py-2 px-3">id</th><th class="py-2 px-3">name</th><th class="py-2 px-3">dept</th></tr>
+              </thead>
+              <tbody class="divide-y divide-warmborder">
+                <tr><td class="py-2 px-3 font-bold">101</td><td class="py-2 px-3">Arun</td><td class="py-2 px-3 text-coral-600">CSE</td></tr>
+                <tr><td class="py-2 px-3 font-bold">102</td><td class="py-2 px-3">Priya</td><td class="py-2 px-3 text-coral-600">IT</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      },
+      object: {
+        title: 'Object-Oriented Database Structure',
+        caption: 'Encapsulates data attributes and behavior methods together inside reusable objects.',
+        html: `
+          <div class="w-full max-w-xs bg-white rounded-2xl border-2 border-emeraldbrand-600 overflow-hidden shadow-xs font-mono text-xs">
+            <div class="bg-emeraldbrand-700 text-white px-4 py-2 font-bold">Object: Student_101</div>
+            <div class="p-3.5 space-y-1.5 border-b border-warmborder text-deepslate">
+              <div><span class="text-mutedslate">id:</span> 101</div>
+              <div><span class="text-mutedslate">name:</span> "Arun"</div>
+              <div><span class="text-mutedslate">marks:</span> [85, 90]</div>
+            </div>
+            <div class="p-3 bg-coral-50/60 text-coral-700 font-semibold">
+              + calculateAverage(): 87.5
+            </div>
+          </div>
+        `
+      },
+      nosql: {
+        title: 'NoSQL Document & Key-Value Structure',
+        caption: 'Uses schema-free JSON-like documents and key-value pairs for rapid horizontal scaling.',
+        html: `
+          <div class="w-full max-w-sm bg-deepslate text-slate-100 rounded-2xl p-4 font-mono text-xs leading-relaxed shadow-sm">
+            <div class="text-emeraldbrand-400 mb-1">// Document Store (JSON)</div>
+            <div>{</div>
+            <div class="pl-4"><span class="text-coral-400">"student_id"</span>: 101,</div>
+            <div class="pl-4"><span class="text-coral-400">"name"</span>: "Arun",</div>
+            <div class="pl-4"><span class="text-coral-400">"skills"</span>: ["SQL", "Python"]</div>
+            <div>}</div>
+          </div>
+        `
+      }
+    };
+
+    function selectDbType(typeKey) {
+      const data = dbModelDiagrams[typeKey];
+      if (!data) return;
+
+      document.getElementById('dbDiagramTitle').textContent = data.title;
+      document.getElementById('dbDiagramCaption').textContent = data.caption;
+      document.getElementById('dbDiagramStage').innerHTML = data.html;
+
+      document.querySelectorAll('.dbtype-btn').forEach(btn => {
+        if (btn.getAttribute('data-type') === typeKey) {
+          btn.className = 'dbtype-btn w-full text-left p-3.5 rounded-2xl border-2 border-emeraldbrand-600 bg-emeraldbrand-50/70 transition-all cursor-pointer';
+        } else {
+          btn.className = 'dbtype-btn w-full text-left p-3.5 rounded-2xl border border-warmborder bg-white hover:bg-alabaster transition-all cursor-pointer';
+        }
+      });
+    }
+
+    // Slide 7: Run SQL Preview
+    function runSlide7Sql() {
+      document.getElementById('slide7Output').classList.remove('hidden');
+      showToast('Executed: CREATE DATABASE college_db; USE college_db; SHOW DATABASES;');
+    }
+
+    // Slide 8: Highlight Table Structure
+    function highlightStructure(part) {
+      const dbFrame = document.getElementById('structDbFrame');
+      const tableFrame = document.getElementById('structTableFrame');
+      const row1 = document.getElementById('structRow1');
+      const cols = document.querySelectorAll('.struct-col');
+      const dtypes = document.querySelectorAll('.dtype-tag');
+      const badge = document.getElementById('structBadge');
+
+      dbFrame.className = 'rounded-2xl border-2 border-warmborder bg-alabaster/70 p-4 sm:p-5 transition-all';
+      tableFrame.className = 'overflow-x-auto rounded-xl border-2 border-warmborder bg-white shadow-2xs transition-all';
+      row1.className = 'transition-colors';
+      cols.forEach(c => c.classList.remove('bg-coral-50'));
+      dtypes.forEach(d => d.classList.add('hidden'));
+
+      document.querySelectorAll('.struct-btn').forEach(btn => {
+        if (btn.getAttribute('data-part') === part) {
+          btn.className = 'struct-btn w-full text-left p-3.5 rounded-2xl border-2 border-emeraldbrand-600 bg-emeraldbrand-50/70 transition-all cursor-pointer';
+        } else {
+          btn.className = 'struct-btn w-full text-left p-3.5 rounded-2xl border border-warmborder bg-white hover:bg-alabaster transition-all cursor-pointer';
+        }
+      });
+
+      if (part === 'database') {
+        dbFrame.className = 'rounded-2xl border-2 border-emeraldbrand-600 bg-emeraldbrand-50/50 p-4 sm:p-5 transition-all shadow-sm';
+        badge.textContent = 'Inspecting: Database Container (college_db)';
+      } else if (part === 'table') {
+        tableFrame.className = 'overflow-x-auto rounded-xl border-2 border-emeraldbrand-600 bg-white shadow-md ring-4 ring-emeraldbrand-500/15 transition-all';
+        badge.textContent = 'Inspecting: Table (students)';
+      } else if (part === 'row') {
+        row1.className = 'bg-coral-50 ring-2 ring-inset ring-coral-500 transition-colors';
+        badge.textContent = 'Inspecting: Row / Complete Record (101, Arun, 21, CSE)';
+      } else if (part === 'column') {
+        cols.forEach(c => c.classList.add('bg-coral-50'));
+        badge.textContent = 'Inspecting: Column / Attribute (department)';
+      } else if (part === 'datatype') {
+        dtypes.forEach(d => d.classList.remove('hidden'));
+        badge.textContent = 'Inspecting: Column Data Types (INT & VARCHAR)';
+      }
+    }
+
+    // Slide 9: Interactive MySQL Workbench Focus
+    function focusWorkbenchPanel(panel) {
+      const banner = document.getElementById('wbFocusBanner');
+      const descriptions = {
+        server: '1. MySQL Server: The background database engine that physically stores, secures, and processes data.',
+        workbench: '2. MySQL Workbench: The visual desktop GUI connecting developers to MySQL Server.',
+        editor: '3. SQL Editor: The code workspace where you write and run SQL queries.',
+        schemas: '4. Schemas Panel: The left-hand navigator listing available databases (college_db) and tables (students).',
+        results: '5. Results Grid: The bottom tabular pane displaying query output rows.'
+      };
+
+      ['wbSchemasPane', 'wbEditorPane', 'wbResultsPane'].forEach(id => {
+        document.getElementById(id).classList.remove('ring-2', 'ring-inset', 'ring-coral-500', 'bg-coral-50/30');
+      });
+
+      if (panel === 'schemas') document.getElementById('wbSchemasPane').classList.add('ring-2', 'ring-inset', 'ring-coral-500');
+      if (panel === 'editor') document.getElementById('wbEditorPane').classList.add('ring-2', 'ring-inset', 'ring-coral-500');
+      if (panel === 'results') document.getElementById('wbResultsPane').classList.add('ring-2', 'ring-inset', 'ring-coral-500');
+
+      banner.querySelector('span').innerHTML = `<i class="fa-solid fa-circle-check text-emeraldbrand-700 mr-1.5"></i> <strong>${descriptions[panel]}</strong>`;
+    }
+
+    function executeWorkbenchDemo() {
+      focusWorkbenchPanel('results');
+      document.getElementById('wbGridStatus').textContent = '3 rows returned in 0.004 sec';
+      showToast('SELECT * FROM students; executed in Results Grid!');
+    }
+
+    // =========================================================
+    // 3. SLIDE 10: INTERVIEW PREP – 15 TIERED QUESTIONS
+    // =========================================================
+    const quizData = [
+      { id: 1, level: 'Easy', question: 'What is the primary purpose of a DBMS?', options: { A: 'To design websites', B: 'To manage and organize databases', C: 'To create operating systems', D: 'To develop mobile applications' }, answer: 'B', explanation: 'A DBMS is software built to create, store, retrieve, and manage databases systematically.' },
+      { id: 2, level: 'Easy', question: 'What is a database?', options: { A: 'A programming language', B: 'An organized collection of data', C: 'A computer network', D: 'An operating system' }, answer: 'B', explanation: 'A database is an organized collection of related data stored in a structured manner.' },
+      { id: 3, level: 'Easy', question: 'What is the full form of SQL?', options: { A: 'Structured Query Language', B: 'Simple Question Language', C: 'Standard Query Logic', D: 'System Query Language' }, answer: 'A', explanation: 'SQL stands for Structured Query Language, used to communicate with relational databases.' },
+      { id: 4, level: 'Easy', question: 'What does a row represent in a database table?', options: { A: 'A complete record', B: 'A column name', C: 'A database', D: 'A data type' }, answer: 'A', explanation: 'Each horizontal row in a table represents one complete record.' },
+      { id: 5, level: 'Easy', question: 'Which SQL command is used to display all databases?', options: { A: 'SHOW TABLES;', B: 'SHOW DATABASES;', C: 'DISPLAY DATABASES;', D: 'GET DATABASES;' }, answer: 'B', explanation: 'SHOW DATABASES; lists all databases hosted on the MySQL Server.' },
+      { id: 6, level: 'Medium', question: 'What is the difference between SQL and MySQL?', options: { A: 'SQL is a query language, and MySQL is a database management system', B: 'Both are programming languages', C: 'MySQL is a query language, and SQL is an operating system', D: 'There is no difference' }, answer: 'A', explanation: 'SQL is the language used to write queries, whereas MySQL is the RDBMS software that executes those queries.' },
+      { id: 7, level: 'Medium', question: 'Which command is used to select a database in MySQL?', options: { A: 'SELECT college_db;', B: 'USE college_db;', C: 'OPEN college_db;', D: 'CONNECT college_db;' }, answer: 'B', explanation: 'USE college_db; selects college_db as the active database for subsequent commands.' },
+      { id: 8, level: 'Medium', question: "Which data type is suitable for storing a student's name?", options: { A: 'INT', B: 'DATE', C: 'VARCHAR(100)', D: 'DECIMAL' }, answer: 'C', explanation: 'VARCHAR(100) stores variable-length character text strings such as student names.' },
+      { id: 9, level: 'Medium', question: 'Which SQL command is used to view the structure of a table?', options: { A: 'SHOW DATABASES;', B: 'DESCRIBE students;', C: 'SELECT DATABASE;', D: 'DISPLAY students;' }, answer: 'B', explanation: 'DESCRIBE students; displays column names, data types, and table schema attributes.' },
+      { id: 10, level: 'Medium', question: 'Why do we store students and departments in separate tables?', options: { A: 'To increase duplicate data', B: 'To organize related data and establish relationships', C: 'To delete records automatically', D: 'To avoid using SQL' }, answer: 'B', explanation: 'Storing entities in separate tables prevents data duplication and lets us link them cleanly via keys.' },
+      { id: 11, level: 'Advanced', question: 'Which command prevents an error if a database already exists?', options: { A: 'CREATE DATABASE IF NOT EXISTS college_db;', B: 'CREATE DATABASE college_db;', C: 'USE DATABASE college_db;', D: 'SHOW DATABASE college_db;' }, answer: 'A', explanation: 'IF NOT EXISTS safely skips creation if college_db already exists rather than throwing an error.' },
+      { id: 12, level: 'Advanced', question: 'What is required between two column definitions in a CREATE TABLE statement?', options: { A: 'Comma', B: 'Full stop', C: 'Colon', D: 'Semicolon after every column' }, answer: 'A', explanation: 'Column definitions inside CREATE TABLE (...) must be separated by commas.' },
+      { id: 13, level: 'Advanced', question: 'Which key is used to establish a relationship between two tables?', options: { A: 'Unique Key', B: 'Foreign Key', C: 'Default Key', D: 'Alternate Data Type' }, answer: 'B', explanation: 'A Foreign Key links a column in one table to the Primary Key of another related table.' },
+      { id: 14, level: 'Advanced', question: 'Which SQL query retrieves all columns and records from the students table?', options: { A: 'GET ALL FROM students;', B: 'SELECT * FROM students;', C: 'SHOW students;', D: 'DISPLAY * students;' }, answer: 'B', explanation: 'SELECT * FROM students; retrieves every column (*) and record from the students table.' },
+      { id: 15, level: 'Advanced', question: 'Which data type is most suitable for storing phone numbers that may contain leading zeros or a plus sign?', options: { A: 'INT', B: 'DATE', C: 'VARCHAR(15)', D: 'DECIMAL' }, answer: 'C', explanation: 'VARCHAR(15) preserves leading zeros and symbols like "+", whereas numeric types strip them.' }
+    ];
+
+    let userAnswers = {};
+    let currentFilter = 'All';
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+
+      const filtered = currentFilter === 'All' ? quizData : quizData.filter(q => q.level === currentFilter);
+
+      filtered.forEach(q => {
+        const chosen = userAnswers[q.id];
+        const isAnswered = Boolean(chosen);
+
+        let badgeClass = 'bg-emeraldbrand-50 text-emeraldbrand-800 border-emeraldbrand-200';
+        if (q.level === 'Medium') badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+        if (q.level === 'Advanced') badgeClass = 'bg-coral-50 text-coral-800 border-coral-200';
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-warmborder bg-alabaster/70 p-4 sm:p-5';
+
+        let optionsHtml = '';
+        Object.entries(q.options).forEach(([key, text]) => {
+          let btnClass = 'bg-white hover:bg-emeraldbrand-50/70 border-warmborder text-deepslate';
+          let keyClass = 'bg-alabaster text-deepslate border border-warmborder';
+          let iconHtml = '';
+
+          if (isAnswered) {
+            if (key === q.answer) {
+              btnClass = 'bg-emeraldbrand-50 border-emeraldbrand-600 text-emeraldbrand-950 font-semibold ring-1 ring-emeraldbrand-600';
+              keyClass = 'bg-emeraldbrand-700 text-white';
+              iconHtml = '<i class="fa-solid fa-circle-check text-emeraldbrand-700 ml-auto"></i>';
+            } else if (key === chosen && chosen !== q.answer) {
+              btnClass = 'bg-coral-50 border-coral-500 text-coral-950';
+              keyClass = 'bg-coral-600 text-white';
+              iconHtml = '<i class="fa-solid fa-circle-xmark text-coral-600 ml-auto"></i>';
+            } else {
+              btnClass = 'bg-white/60 border-warmborder text-mutedslate opacity-75';
+            }
+          }
+
+          optionsHtml += `
+            <button onclick="selectQuizOption(${q.id}, '${key}')" ${isAnswered ? 'disabled' : ''} class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm flex items-center gap-3 transition-all ${btnClass} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}">
+              <span class="w-6 h-6 rounded-lg font-mono font-bold text-xs flex items-center justify-center shrink-0 ${keyClass}">${key}</span>
+              <span>${text}</span>
+              ${iconHtml}
+            </button>
+          `;
+        });
+
+        const explanationHtml = isAnswered ? `
+          <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm flex items-start gap-2.5 ${chosen === q.answer ? 'bg-emeraldbrand-50 text-emeraldbrand-950 border border-emeraldbrand-200' : 'bg-coral-50 text-coral-950 border border-coral-200'}">
+            <i class="fa-solid ${chosen === q.answer ? 'fa-circle-check text-emeraldbrand-700' : 'fa-lightbulb text-coral-600'} mt-0.5"></i>
+            <div><strong>${chosen === q.answer ? 'Correct!' : `Correct Answer: ${q.answer}`}</strong> — ${q.explanation}</div>
+          </div>
+        ` : '';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-deepslate"><span class="text-emeraldbrand-700 mr-1">${q.id}.</span> ${q.question}</h3>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${badgeClass}">${q.level}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${optionsHtml}</div>
+          ${explanationHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectQuizOption(questionId, optionKey) {
+      if (userAnswers[questionId]) return;
+      userAnswers[questionId] = optionKey;
+
+      const answeredCount = Object.keys(userAnswers).length;
+      let score = 0;
+      quizData.forEach(q => {
+        if (userAnswers[q.id] === q.answer) score++;
+      });
+
+      document.getElementById('quizScore').textContent = score;
+      document.getElementById('quizAnswered').textContent = answeredCount;
+      renderQuiz();
+    }
+
+    function filterQuiz(level) {
+      currentFilter = level;
+      document.querySelectorAll('.quiz-tab').forEach(tab => {
+        if (tab.getAttribute('data-filter') === level) {
+          tab.className = 'quiz-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emeraldbrand-700 text-white shadow-2xs cursor-pointer transition-all';
+        } else {
+          tab.className = 'quiz-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-alabaster text-deepslate border border-warmborder hover:bg-emeraldbrand-50 cursor-pointer transition-all';
+        }
+      });
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      userAnswers = {};
+      document.getElementById('quizScore').textContent = '0';
+      document.getElementById('quizAnswered').textContent = '0';
+      renderQuiz();
+      showToast('Interview Quiz reset!');
+    }
+
+    // =========================================================
+    // 4. SLIDE 11: QUICK CHECK – 10 SIMPLE QUESTIONS (AT THE END)
+    // =========================================================
+    const quickQuizData = [
+      { id: 1, question: 'What is processed data that provides meaningful results called?', options: { A: 'Raw facts', B: 'Information', C: 'Database', D: 'Attribute' }, answer: 'B', explanation: 'Information is processed data that provides meaningful context and results.' },
+      { id: 2, question: 'How does a database store information?', options: { A: 'In a structured manner', B: 'Randomly without order', C: 'With maximum duplication', D: 'Only as unorganized numbers' }, answer: 'A', explanation: 'A database stores related data in a structured manner for reliable access.' },
+      { id: 3, question: 'Which type of database organizes data in a tree-like parent-child structure?', options: { A: 'Network Database', B: 'NoSQL Database', C: 'Hierarchical Database', D: 'Object-Oriented Database' }, answer: 'C', explanation: 'Hierarchical databases organize records in a tree-like parent-child structure.' },
+      { id: 4, question: 'Which type of database stores data using flexible structures such as documents and key-value pairs?', options: { A: 'Relational Database', B: 'Hierarchical Database', C: 'NoSQL Database', D: 'Network Database' }, answer: 'C', explanation: 'NoSQL databases store data using flexible documents and key-value pairs.' },
+      { id: 5, question: 'What does DBMS stand for?', options: { A: 'Data Backup Management Software', B: 'Database Management System', C: 'Digital Base Modeling System', D: 'Data Binary Management Server' }, answer: 'B', explanation: 'DBMS stands for Database Management System.' },
+      { id: 6, question: 'How does a Relational DBMS (RDBMS) organize data?', options: { A: 'In related tables', B: 'In a single flat text file', C: 'Only in parent-child trees', D: 'Without any relationships' }, answer: 'A', explanation: 'An RDBMS organizes data into related tables composed of rows and columns.' },
+      { id: 7, question: 'Which SQL command creates a new database named college_db?', options: { A: 'USE college_db;', B: 'SHOW DATABASES;', C: 'CREATE DATABASE college_db;', D: 'ADD DATABASE college_db;' }, answer: 'C', explanation: 'CREATE DATABASE college_db; creates the new database container.' },
+      { id: 8, question: 'What does a row represent in a database table?', options: { A: 'One complete record', B: 'A column attribute', C: 'A data type', D: 'A database container' }, answer: 'A', explanation: 'Each horizontal row in a table represents one complete record.' },
+      { id: 9, question: 'What defines the type of value a column can store?', options: { A: 'Row', B: 'Data Type', C: 'Results Grid', D: 'Schemas Panel' }, answer: 'B', explanation: 'A Data Type (such as INT or VARCHAR) defines what type of values a column can store.' },
+      { id: 10, question: 'Which section of MySQL Workbench displays available databases and tables?', options: { A: 'Results Grid', B: 'SQL Editor', C: 'Schemas Panel', D: 'Query Tab' }, answer: 'C', explanation: 'The Schemas Panel in MySQL Workbench displays available databases and tables.' }
+    ];
+
+    let quickUserAnswers = {};
+
+    function renderQuickQuiz() {
+      const container = document.getElementById('quickQuizContainer');
+      container.innerHTML = '';
+
+      quickQuizData.forEach(q => {
+        const chosen = quickUserAnswers[q.id];
+        const isAnswered = Boolean(chosen);
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-warmborder bg-alabaster/70 p-4 sm:p-5';
+
+        let optionsHtml = '';
+        Object.entries(q.options).forEach(([key, text]) => {
+          let btnClass = 'bg-white hover:bg-emeraldbrand-50/70 border-warmborder text-deepslate';
+          let keyClass = 'bg-alabaster text-deepslate border border-warmborder';
+          let iconHtml = '';
+
+          if (isAnswered) {
+            if (key === q.answer) {
+              btnClass = 'bg-emeraldbrand-50 border-emeraldbrand-600 text-emeraldbrand-950 font-semibold ring-1 ring-emeraldbrand-600';
+              keyClass = 'bg-emeraldbrand-700 text-white';
+              iconHtml = '<i class="fa-solid fa-circle-check text-emeraldbrand-700 ml-auto"></i>';
+            } else if (key === chosen && chosen !== q.answer) {
+              btnClass = 'bg-coral-50 border-coral-500 text-coral-950';
+              keyClass = 'bg-coral-600 text-white';
+              iconHtml = '<i class="fa-solid fa-circle-xmark text-coral-600 ml-auto"></i>';
+            } else {
+              btnClass = 'bg-white/60 border-warmborder text-mutedslate opacity-75';
+            }
+          }
+
+          optionsHtml += `
+            <button onclick="selectQuickOption(${q.id}, '${key}')" ${isAnswered ? 'disabled' : ''} class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm flex items-center gap-3 transition-all ${btnClass} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}">
+              <span class="w-6 h-6 rounded-lg font-mono font-bold text-xs flex items-center justify-center shrink-0 ${keyClass}">${key}</span>
+              <span>${text}</span>
+              ${iconHtml}
+            </button>
+          `;
+        });
+
+        const explanationHtml = isAnswered ? `
+          <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm flex items-start gap-2.5 ${chosen === q.answer ? 'bg-emeraldbrand-50 text-emeraldbrand-950 border border-emeraldbrand-200' : 'bg-coral-50 text-coral-950 border border-coral-200'}">
+            <i class="fa-solid ${chosen === q.answer ? 'fa-circle-check text-emeraldbrand-700' : 'fa-lightbulb text-coral-600'} mt-0.5"></i>
+            <div><strong>${chosen === q.answer ? 'Correct!' : `Correct Answer: ${q.answer}`}</strong> — ${q.explanation}</div>
+          </div>
+        ` : '';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-deepslate"><span class="text-coral-600 mr-1">${q.id}.</span> ${q.question}</h3>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 bg-emeraldbrand-50 text-emeraldbrand-800 border-emeraldbrand-200">Quick Check</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${optionsHtml}</div>
+          ${explanationHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectQuickOption(questionId, optionKey) {
+      if (quickUserAnswers[questionId]) return;
+      quickUserAnswers[questionId] = optionKey;
+
+      const answeredCount = Object.keys(quickUserAnswers).length;
+      let score = 0;
+      quickQuizData.forEach(q => {
+        if (quickUserAnswers[q.id] === q.answer) score++;
+      });
+
+      document.getElementById('quickScore').textContent = score;
+      document.getElementById('quickAnswered').textContent = answeredCount;
+      renderQuickQuiz();
+    }
+
+    function resetQuickQuiz() {
+      quickUserAnswers = {};
+      document.getElementById('quickScore').textContent = '0';
+      document.getElementById('quickAnswered').textContent = '0';
+      renderQuickQuiz();
+      showToast('Quick Check reset!');
+    }
+
+    // Initialize everything on load
+    initPresentation();
+    selectDbType('hierarchical');
+    renderQuiz();
+    renderQuickQuiz();
+  </script>
+</body>
+</html>
